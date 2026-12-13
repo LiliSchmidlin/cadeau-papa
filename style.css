@@ -57,12 +57,13 @@ body[data-scene="final"] #objective, body[data-scene="final"] #pocket { display:
 /* clairière enneigée + étang gelé */
 .ground { position:absolute; left:0; right:0; bottom:0; height:18vh; overflow:hidden;
           background:radial-gradient(ellipse at 50% 0,#ffd9a044,#0000 60%),linear-gradient(#8e9ab2,#454f66) }
-.pond { position:absolute; left:4%; top:20%; width:min(380px,34vw); height:62%; border-radius:50%; overflow:hidden;
-        background:radial-gradient(ellipse at 50% 35%,#3d5679,#16253d 60%,#0b1424);
-        box-shadow:inset 0 8px 14px #000a,0 0 0 5px #d5deec99,0 3px 0 6px #6b778f66 }
-.pond::before { content:""; position:absolute; left:28%; top:8%; width:18%; height:80%; border-radius:50%; filter:blur(4px);
-                background:linear-gradient(#fffbe8aa,#fffbe800) } /* reflet de la lune */
-.pond::after { content:""; position:absolute; right:8%; top:10%; width:30%; height:70%; border-radius:50%; filter:blur(6px);
+/* étang vu de côté : ovale très aplati, berges enneigées douces (pas de contour dur) */
+.pond { position:absolute; left:3%; top:16%; width:min(380px,34vw); aspect-ratio:4.5; border-radius:50%; overflow:hidden;
+        background:linear-gradient(#0b1424,#1f3352 55%,#2c4468);
+        box-shadow:inset 0 3px 6px #000c,0 0 0 2px #e6edf8bb,0 0 10px 5px #c9d4e6aa }
+.pond::before { content:""; position:absolute; left:18%; top:20%; width:30%; height:30%; border-radius:50%; filter:blur(3px);
+                background:radial-gradient(ellipse,#fffbe8bb,#fffbe800 70%) } /* reflet de la lune */
+.pond::after { content:""; position:absolute; right:8%; top:15%; width:34%; height:70%; border-radius:50%; filter:blur(5px);
                background:linear-gradient(#ffb34766,#ff3d8b22 60%,#0000) } /* reflet des lumières du casino */
 .red-carpet { position:absolute; left:50%; top:0; width:min(400px,60vw); height:100%; translate:-50% 0;
               background:linear-gradient(#b3121f,#5a050d); clip-path:polygon(32% 0,68% 0,100% 100%,0 100%) }
