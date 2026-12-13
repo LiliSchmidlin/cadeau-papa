@@ -1,0 +1,276 @@
+:root { --gold:#f2c94c; --gold2:#8a6410; --ui:"Trebuchet MS","Segoe UI",sans-serif; --serif:Georgia,"Times New Roman",serif }
+* { box-sizing:border-box }
+html, body { margin:0; height:100%; overflow:hidden; background:#000; color:#fff; font-family:var(--ui); -webkit-user-select:none; user-select:none }
+button { font:inherit; color:inherit }
+.scene { position:fixed; inset:0; display:none; overflow:hidden }
+.scene.active { display:block }
+#fade { position:fixed; inset:0; z-index:60; background:#000; opacity:0; pointer-events:none; transition:opacity .6s }
+#fade.on { opacity:1; pointer-events:auto }
+#fx { position:fixed; inset:0; z-index:55; pointer-events:none }
+
+@keyframes flicker { 0%,19%,22%,62%,64%,100% { opacity:1 } 20%,63% { opacity:.45 } }
+@keyframes bounce  { to { transform:translateY(10px) } }
+@keyframes blink   { 50% { opacity:.2; box-shadow:none } }
+@keyframes fall    { to { transform:translate(60px,110vh) rotate(360deg) } }
+
+/* ===================== HUD ===================== */
+#hud { position:fixed; top:12px; left:12px; right:12px; z-index:40; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; pointer-events:none }
+.hud-box { padding:8px 14px; border:1px solid var(--gold); border-radius:10px; background:#000b; backdrop-filter:blur(4px) }
+.hud-box small { display:block; font-size:.62rem; letter-spacing:.2em; color:var(--gold) }
+#objective { max-width:62vw }
+#objective.flash { animation:goal 1.2s }
+@keyframes goal { 0%,50% { box-shadow:0 0 0 3px var(--gold),0 0 30px var(--gold) } }
+.hud-right { display:flex; gap:8px; margin-left:auto; pointer-events:auto }
+#mute { cursor:pointer; font-size:1.2rem }
+#pocket .has-coin, #pocket.has .empty { display:none }
+#pocket.has .has-coin { display:inline }
+.coin-mini { display:inline-block; width:15px; height:15px; border-radius:50%; vertical-align:-2px; background:radial-gradient(circle at 35% 30%,#fff6c8,var(--gold) 45%,var(--gold2)) }
+body[data-scene="final"] #objective, body[data-scene="final"] #pocket { display:none }
+
+/* ===================== Dialogue ===================== */
+#dialog { position:fixed; left:50%; bottom:20px; z-index:45; display:none; width:min(640px,calc(100vw - 24px)); translate:-50% 0;
+          padding:14px 18px 28px; border:2px solid var(--gold); border-radius:14px; background:#0c0a18f2; box-shadow:0 10px 40px #000c; cursor:pointer }
+#dialog.open { display:block; animation:dlg .2s ease-out }
+@keyframes dlg { from { opacity:0; translate:-50% 16px } }
+#dialog .who { margin-bottom:4px; color:var(--gold); font-weight:bold; letter-spacing:.05em }
+#dialog .text { min-height:1.5em; font-size:1.08rem; line-height:1.4 }
+#dialog .next { position:absolute; right:14px; bottom:6px; font-size:.75rem; opacity:.7; animation:blink 1s steps(1) infinite }
+
+/* ===================== Ampoules (partagées) ===================== */
+.bulbs { display:flex; justify-content:space-between; gap:4px }
+.bulb { width:10px; height:10px; border-radius:50%; background:var(--glow,var(--gold)); box-shadow:0 0 8px var(--glow,var(--gold)); animation:blink 1s steps(1) infinite }
+.bulb:nth-child(even) { animation-delay:.5s }
+
+/* ===================== 1. Rue ===================== */
+#street { background:linear-gradient(#050818,#1a1f45 60%,#2a1c3a) }
+.stars { position:absolute; inset:0 0 45% 0; opacity:.8;
+  background:radial-gradient(1px 1px at 10% 20%,#fff,#0000),radial-gradient(1px 1px at 30% 8%,#fff,#0000),radial-gradient(1.5px 1.5px at 55% 15%,#fff,#0000),
+             radial-gradient(1px 1px at 75% 30%,#fff,#0000),radial-gradient(1.5px 1.5px at 90% 12%,#fff,#0000),radial-gradient(1px 1px at 45% 35%,#fff,#0000),
+             radial-gradient(1px 1px at 20% 40%,#fff,#0000),radial-gradient(1px 1px at 65% 5%,#fff,#0000) }
+.snow { position:absolute; inset:0; z-index:5; overflow:hidden; pointer-events:none }
+.snow i { position:absolute; top:-20px; color:#fff; opacity:.8; font-style:normal; animation:fall linear infinite }
+.moon { position:absolute; top:9vh; left:12%; width:56px; height:56px; border-radius:50%;
+        background:radial-gradient(circle at 38% 38%,#fffdf0,#e6e0c6 70%,#cfc8aa); box-shadow:0 0 40px 10px #fffbe844,0 0 140px 50px #c8d4ff1c }
+/* forêt : sapins dessinés par game.js, sur 3 plans de profondeur */
+.forest { position:absolute; left:0; bottom:16vh; width:100%; height:64vh; pointer-events:none } /* sinon le calque d'arbres bloque le clic sur les portes */
+.mist { position:absolute; left:0; right:0; bottom:17vh; height:14vh; pointer-events:none; background:linear-gradient(#0000,#8fa3c430 55%,#9fb0cc50) }
+/* clairière enneigée + étang gelé */
+.ground { position:absolute; left:0; right:0; bottom:0; height:18vh; overflow:hidden;
+          background:radial-gradient(ellipse at 50% 0,#ffd9a044,#0000 60%),linear-gradient(#8e9ab2,#454f66) }
+.pond { position:absolute; left:4%; top:20%; width:min(380px,34vw); height:62%; border-radius:50%; overflow:hidden;
+        background:radial-gradient(ellipse at 50% 35%,#3d5679,#16253d 60%,#0b1424);
+        box-shadow:inset 0 8px 14px #000a,0 0 0 5px #d5deec99,0 3px 0 6px #6b778f66 }
+.pond::before { content:""; position:absolute; left:28%; top:8%; width:18%; height:80%; border-radius:50%; filter:blur(4px);
+                background:linear-gradient(#fffbe8aa,#fffbe800) } /* reflet de la lune */
+.pond::after { content:""; position:absolute; right:8%; top:10%; width:30%; height:70%; border-radius:50%; filter:blur(6px);
+               background:linear-gradient(#ffb34766,#ff3d8b22 60%,#0000) } /* reflet des lumières du casino */
+.red-carpet { position:absolute; left:50%; top:0; width:min(400px,60vw); height:100%; translate:-50% 0;
+              background:linear-gradient(#b3121f,#5a050d); clip-path:polygon(32% 0,68% 0,100% 100%,0 100%) }
+.lamppost { position:absolute; bottom:17vh; width:6px; height:24vh; background:linear-gradient(90deg,#111,#3a3a3a,#111) }
+.lamppost.l { left:9% } .lamppost.r { right:9% }
+.lamppost::before { content:""; position:absolute; top:-18px; left:50%; width:34px; height:34px; translate:-50% 0; border-radius:50%;
+                    background:radial-gradient(circle,#fff8d0,#ffcc66 50%,#ffcc6600 72%); box-shadow:0 0 70px 30px #ffcc6640 }
+/* le casino : un grand chalet en bois, toit enneigé, soubassement en pierre */
+.facade { position:absolute; left:50%; bottom:18vh; width:min(640px,74vw); height:min(54vh,470px); translate:-50% 0;
+          border:4px solid #1c1007; border-bottom:0; border-radius:6px 6px 0 0; box-shadow:0 0 90px #ffb34733;
+          background:linear-gradient(#0000 60%,#0006),repeating-linear-gradient(0deg,#3d2615 0 26px,#24160b 26px 29px); }
+.facade::before { content:""; position:absolute; left:-18px; right:-18px; top:-16px; height:26px; border-radius:16px 16px 8px 8px;
+                  background:linear-gradient(#f6f9ff,#c4d0e4); box-shadow:0 5px 8px #0007 }
+.facade::after { content:""; position:absolute; left:0; right:0; bottom:0; height:34px;
+                 background:radial-gradient(circle at 30% 40%,#6f7682 0 9px,#0000 10px) 0 0/34px 17px,linear-gradient(#545a64,#3b3f46) }
+/* entrée : toute la scène (forêt, sol, chalet) zoome vers la porte ; l'origine est calée sur la porte par game.js */
+#street { transition:transform 1.5s cubic-bezier(.45,0,.85,.6) }
+#street.enter { transform:scale(7) }
+#street .window { position:absolute; top:44%; width:min(96px,13vw); height:min(118px,15vh); border:4px solid var(--gold2); border-radius:60px 60px 4px 4px;
+          background:radial-gradient(ellipse at 50% 80%,#ffe7a0,#d9822b 60%,#5a2400) }
+#street .w1 { left:7% } #street .w2 { right:7% }
+.marquee-sign { position:absolute; top:7%; left:50%; translate:-50% 0; padding:12px 30px; border:4px solid var(--gold); border-radius:14px; background:#120207; text-align:center; white-space:nowrap }
+.neon { display:block; margin:6px 0 2px; font:900 clamp(1.8rem,6vw,3.4rem) var(--serif); letter-spacing:.15em; color:#ffe6f0;
+        text-shadow:0 0 6px #ff3d8b,0 0 18px #ff3d8b,0 0 40px #ff3d8b; animation:flicker 4s infinite }
+.neon2 { display:block; margin-bottom:6px; font-size:clamp(.8rem,2.2vw,1.1rem); letter-spacing:.55em; color:var(--gold); text-shadow:0 0 8px var(--gold) }
+.doorway { position:absolute; left:50%; bottom:0; z-index:1; width:min(210px,32vw); height:min(250px,31vh); translate:-50% 0; overflow:hidden; perspective:700px;
+           border:6px solid var(--gold); border-bottom:0; border-radius:120px 120px 0 0;
+           background:radial-gradient(ellipse at 50% 70%,#fff3c4,#ffb347 50%,#7a2d00); animation:door-glow 1.6s infinite alternate; transition:box-shadow 1s }
+@keyframes door-glow { from { box-shadow:0 0 20px #ffb34766 } to { box-shadow:0 0 50px #ffb347 } }
+#street.open .doorway { animation:none; box-shadow:0 0 140px 50px #ffd27f }
+.doors { position:absolute; inset:0; display:flex; padding:0; border:0; background:none; cursor:pointer }
+.doors:focus-visible { outline:3px dashed #fff; outline-offset:-8px }
+.door { position:relative; flex:1; border:3px solid var(--gold2); transition:transform 1.1s cubic-bezier(.4,0,.2,1), filter .2s;
+        background:linear-gradient(#0007,#0003),repeating-linear-gradient(90deg,#3b2410 0 10px,#2f1c0c 10px 20px) }
+.door::after { content:""; position:absolute; top:50%; width:8px; height:40px; border-radius:4px; background:var(--gold) }
+.door.l { transform-origin:left center } .door.l::after { right:8px }
+.door.r { transform-origin:right center } .door.r::after { left:8px }
+.doors:hover .door { filter:brightness(1.4) }
+#street.open .door.l { transform:rotateY(-82deg) }
+#street.open .door.r { transform:rotateY(82deg) }
+.street-text { position:absolute; left:0; right:0; bottom:2vh; z-index:6; padding:0 12px; text-align:center; text-shadow:0 2px 6px #000, 0 0 2px #000; pointer-events:none }
+.street-text p { margin:4px 0; font-family:var(--serif); font-size:clamp(.9rem,2.4vw,1.15rem); opacity:0; animation:fade-up 1s forwards }
+.street-text .cta { animation-delay:1.4s; color:var(--gold); font-weight:bold }
+@keyframes fade-up { from { opacity:0; translate:0 10px } to { opacity:1; translate:0 0 } }
+#street.open .street-text { opacity:0; transition:opacity .4s }
+
+/* ===================== 2. Salle ===================== */
+#hall { background:#140308; transform-origin:50% 55% }
+#hall.zoom-in { transform:scale(3.2); transition:transform 1.1s cubic-bezier(.6,0,.9,.4) }
+#world { position:absolute; top:0; left:0; height:800px; will-change:transform }
+.wall { position:absolute; left:0; right:0; top:0; height:540px; background:linear-gradient(#0009,#0000 35%),repeating-linear-gradient(90deg,#5a0f1c 0 70px,#4a0b16 70px 140px) }
+.wall::before { content:""; position:absolute; left:0; right:0; top:0; height:40px; background:linear-gradient(#1a0205,#3a0a12); border-bottom:4px solid var(--gold2) }
+.wall::after  { content:""; position:absolute; left:0; right:0; bottom:0; height:120px; background:linear-gradient(#2a0509,#1a0205); border-top:6px solid var(--gold2) }
+.floor { position:absolute; left:0; right:0; top:540px; height:260px;
+         background:linear-gradient(#000a,#0000 35%,#000b),radial-gradient(circle at 25% 25%,#d4a017 0 3px,#0000 4px) 0 0/36px 36px,
+                    radial-gradient(circle at 75% 75%,#c8102e 0 6px,#0000 7px) 0 0/36px 36px,
+                    conic-gradient(from 45deg,#2b0a3d 25%,#3a0f52 0 50%,#2b0a3d 0 75%,#3a0f52 0) 0 0/36px 36px }
+.lamp { position:absolute; top:40px; width:4px; height:70px; translate:-50% 0; background:var(--gold2) }
+.lamp::after { content:""; position:absolute; left:50%; top:100%; width:46px; height:46px; translate:-50% 0; border-radius:50%;
+               background:radial-gradient(circle,#fff8d0,#ffcc66 40%,#ffcc6600 70%); box-shadow:0 0 70px 34px #ffcc6630 }
+.wall-sign { position:absolute; top:150px; translate:-50% 0; padding:8px 16px; border:3px solid #ff3d8b; border-radius:10px; white-space:nowrap;
+             color:#ffe6f0; font-weight:bold; letter-spacing:.1em; text-shadow:0 0 8px #ff3d8b; box-shadow:0 0 16px #ff3d8b,inset 0 0 12px #ff3d8b; animation:flicker 5s infinite }
+.vignette { position:absolute; inset:0; z-index:10; pointer-events:none; background:radial-gradient(ellipse at 50% 55%,#0000 50%,#000c) }
+
+/* Caissier */
+.cashier { position:absolute; top:330px; width:240px; height:310px; translate:-50% 0; padding:0; border:0; background:none; cursor:pointer; transition:filter .2s }
+.cashier span { display:block }
+.cashier:hover, .cashier:focus-visible { filter:brightness(1.25) drop-shadow(0 0 14px var(--gold)); outline:none }
+.cashier-sign { position:absolute; top:-40px; left:50%; translate:-50% 0; padding:4px 16px; border:2px solid var(--gold); background:#000; color:var(--gold); font-weight:bold; letter-spacing:.3em }
+.cashier-booth { position:absolute; inset:0; border:4px solid var(--gold); border-radius:10px 10px 0 0; background:linear-gradient(#3a2a10,#1d1406) }
+.cashier-window { position:absolute; left:20px; right:20px; top:20px; height:150px; overflow:hidden; border:3px solid var(--gold2); border-radius:6px; background:linear-gradient(#ffe9b0,#c98a2b) }
+.cashier-window::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,#0000 0 18px,#8a641099 18px 21px) }
+.cashier-npc { position:absolute; left:50%; bottom:-8px; translate:-50% 0; font-size:96px; line-height:1 }
+.desk { position:absolute; left:-10px; right:-10px; top:170px; height:24px; border-radius:4px; background:linear-gradient(#c9952b,#4a3408) }
+.cashier.alert::before { content:"!"; position:absolute; top:-100px; left:50%; width:40px; height:40px; margin-left:-20px; display:grid; place-items:center;
+                         border-radius:50%; background:var(--gold); color:#000; font-weight:900; font-size:1.6rem; animation:bounce .6s infinite alternate }
+
+/* Machines de la salle */
+.mini { position:absolute; top:300px; width:170px; height:340px; translate:-50% 0; padding:0; border:0; background:none; cursor:pointer; transition:filter .2s, transform .2s }
+.mini span { display:block }
+.mini:hover, .mini:focus-visible { filter:brightness(1.25) drop-shadow(0 0 14px var(--gold)); transform:translateY(-4px); outline:none }
+.mini-cab { position:absolute; inset:0; padding:12px; border:4px solid var(--gold); border-radius:20px 20px 8px 8px;
+            background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#000)); box-shadow:0 20px 30px #000a,inset 0 2px 0 #fff4 }
+.mini-head { position:relative; height:60px; display:grid !important; place-items:center; padding-top:10px; border-radius:10px; background:#0008;
+             color:var(--gold); font-weight:900; font-size:1.2rem; letter-spacing:.1em; text-shadow:0 0 8px var(--gold) }
+.mini-bulbs { position:absolute; top:6px; left:8px; right:8px; display:flex !important; justify-content:space-between }
+.mini-bulbs i { width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 6px var(--gold); animation:blink .8s steps(1) infinite }
+.mini-bulbs i:nth-child(even) { animation-delay:.4s }
+.mini-screen { display:flex !important; gap:4px; margin-top:14px; padding:6px; border-radius:6px; background:#000 }
+.mini-screen span { flex:1; height:70px; display:grid; place-items:center; border-radius:3px; font-size:30px; background:linear-gradient(#aaa,#fff 30%,#fff 70%,#aaa) }
+.mini-screen.spin span { animation:mini-spin .5s }
+@keyframes mini-spin { 50% { filter:blur(3px); transform:translateY(8px) } }
+.mini-panel { display:flex !important; justify-content:center; align-items:center; gap:10px; height:40px; margin-top:14px; border-radius:6px; background:#0006 }
+.mini-panel::before, .mini-panel::after { content:""; width:16px; height:16px; border-radius:50%; background:#e33; box-shadow:0 0 6px #e33 }
+.mini-panel::after { background:#3d3; box-shadow:0 0 6px #3d3 }
+.mini-lever { position:absolute; right:-18px; top:110px; width:8px; height:70px; border-radius:4px; background:linear-gradient(90deg,#777,#eee,#777) }
+.mini-lever::before { content:""; position:absolute; top:-14px; left:-7px; width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#e33 45%,#500) }
+.mini-sign { position:absolute; top:-52px; left:50%; translate:-50% 0; padding:4px 10px; border:2px solid var(--gold); border-radius:6px; white-space:nowrap;
+             background:#000c; color:var(--gold); font-weight:bold; font-size:.85rem; letter-spacing:.08em }
+.npc { position:absolute; left:-62px; bottom:-14px; font-size:64px; line-height:1 }
+.mini.special { width:200px; height:380px; top:262px }
+.mini.special .mini-cab { border-color:#ececec; animation:special-glow 1.2s infinite alternate }
+@keyframes special-glow { from { box-shadow:0 0 40px #ff4757aa,0 20px 30px #000a } to { box-shadow:0 0 100px #ff4757,0 20px 30px #000a } }
+.mini.special .mini-head { color:#ff4757; text-shadow:0 0 8px #ff4757; font-size:1.5rem }
+.mini.special .mini-sign { border-color:#ff4757; background:#14305a; color:#fff; text-shadow:0 0 8px #ff4757; font-size:1rem }
+.arrow-here { position:absolute; top:-110px; left:50%; translate:-50% 0; white-space:nowrap; color:#ff4757; font-weight:900; letter-spacing:.15em; text-shadow:0 0 10px #ff4757; animation:bounce .7s infinite alternate }
+
+.walk { position:absolute; top:50%; z-index:20; width:56px; height:56px; translate:0 -50%; border:2px solid var(--gold); border-radius:50%;
+        background:#000a; color:var(--gold); font-size:1.4rem; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s; touch-action:none }
+.walk.left { left:14px } .walk.right { right:14px }
+#hall.ready .walk { opacity:1; pointer-events:auto }
+.controls-hint { position:absolute; left:50%; bottom:14px; z-index:20; translate:-50% 0; padding:6px 14px; border-radius:20px; background:#000a; font-size:.85rem; white-space:nowrap; opacity:0; transition:opacity .5s }
+#hall.ready .controls-hint { opacity:.85 }
+
+/* ===================== 3. La machine ===================== */
+#machine { --m1:#ececec; --m2:#7a7a7a; --cab:#14305a; --cab2:#081830; --reel:#fffdf6; --glow:#ff4757; --accent:#c8102e;
+           background:radial-gradient(ellipse at 50% 40%,#3a0a14,#0a0204 70%) }
+#machine::before { content:""; position:absolute; inset:0; pointer-events:none; background:conic-gradient(from 160deg at 50% 0,#fff0,#fff1 20deg,#fff0 40deg) }
+.stage-wrap { position:absolute; inset:80px 0 0; display:flex; justify-content:center }
+.stage { text-align:center }
+.machine { display:flex; align-items:center; justify-content:center }
+.cabinet { position:relative; padding:18px 22px 26px; border:5px solid var(--m1); border-radius:30px 30px 18px 18px;
+           background:linear-gradient(160deg,var(--cab),var(--cab2));
+           box-shadow:0 0 0 3px var(--m2),0 30px 60px #000a,0 0 60px color-mix(in srgb,var(--glow) 35%,transparent),inset 0 2px 0 #fff4 }
+.marquee { margin-bottom:16px; padding:10px 12px; border:3px solid var(--m2); border-radius:16px; background:linear-gradient(var(--cab2),#000) }
+#machine.win .bulb { animation-duration:.18s }
+.title { margin:8px 0; color:var(--glow); font-size:2.4rem; font-weight:900; letter-spacing:.12em; text-shadow:0 0 6px var(--glow),0 0 20px var(--glow) }
+.title span { display:block; color:var(--m1); font-size:.8rem; letter-spacing:.35em; text-shadow:none }
+.cabinet .window { position:relative; padding:10px; border-radius:14px; background:linear-gradient(var(--m2),var(--m1) 50%,var(--m2)); box-shadow:inset 0 0 10px #000 }
+.reels { display:flex; gap:8px; padding:8px; border-radius:10px; background:#000 }
+.reel { position:relative; width:104px; height:288px; overflow:hidden; border-radius:6px; background:var(--reel); transition:box-shadow .3s }
+.reel::after { content:""; position:absolute; inset:0; pointer-events:none;
+               background:linear-gradient(#000d,#0000 32%,#0000 68%,#000d),linear-gradient(90deg,#0005,#0000 18%,#0000 82%,#0005) }
+.strip { will-change:transform }
+.cell { height:96px; display:grid; place-items:center; font-size:58px; line-height:1 }
+.cell.hit { animation:pop .45s ease-in-out infinite alternate }
+@keyframes pop { to { transform:scale(1.18); filter:drop-shadow(0 0 12px var(--glow)) } }
+.reel.tease { animation:tease .35s infinite alternate }
+@keyframes tease { to { box-shadow:0 0 0 3px var(--glow),0 0 28px var(--glow) } }
+.payline { position:absolute; left:6px; right:6px; top:calc(50% - 1px); height:3px; background:var(--accent); box-shadow:0 0 10px var(--accent); opacity:.85; pointer-events:none }
+.payline::before, .payline::after { content:""; position:absolute; top:-7px; border:8px solid transparent }
+.payline::before { left:-6px; border-left-color:var(--accent) }
+.payline::after  { right:-6px; border-right-color:var(--accent) }
+.panel { display:flex; gap:10px; margin-top:14px }
+.lcd { padding:6px 10px; border:2px solid var(--m2); border-radius:8px; background:#071007; text-align:left; white-space:nowrap;
+       font-family:"Courier New",monospace; color:#7dff8a; text-shadow:0 0 6px #7dff8a }
+.lcd small { display:block; font-size:.6rem; letter-spacing:.2em; opacity:.6 }
+.lcd b { font-size:1.05rem }
+.lcd.wide { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
+.coin-slot { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; flex:none; width:44px; border:2px solid var(--m2); border-radius:8px; background:linear-gradient(#333,#111) }
+.coin-slot span { width:6px; height:20px; border-radius:3px; background:#000; box-shadow:inset 0 0 4px #000,0 0 0 2px var(--m1) }
+.coin-slot small { color:var(--m1); font-size:.45rem; letter-spacing:.1em }
+.coin-slot.wait span { animation:slot-glow .7s infinite alternate }
+@keyframes slot-glow { to { box-shadow:inset 0 0 4px #000,0 0 0 2px var(--m1),0 0 16px 5px var(--gold) } }
+.slot { width:62%; height:10px; margin:18px auto 0; border-radius:5px; background:#000; box-shadow:inset 0 2px 4px #000,0 1px 0 #fff3 }
+.tray { position:absolute; top:100%; left:50%; width:250px; height:250px; translate:-50% 0; overflow:hidden; pointer-events:none }
+.ticket { width:224px; margin:0 auto; padding:16px 14px 18px; border-top:2px dashed #aaa; background:#fffdf3; color:#222; font-family:"Courier New",monospace;
+          box-shadow:0 8px 16px #0007; transform:translateY(-102%); transition:transform .4s ease-in; pointer-events:auto }
+.ticket.out { transform:none; transition:transform 2.6s steps(26) }
+.ticket.grab { cursor:pointer; animation:wiggle 1.2s infinite }
+@keyframes wiggle { 0%,100% { rotate:0deg } 25% { rotate:-2deg } 75% { rotate:2deg } }
+.t-head { padding-bottom:6px; border-bottom:1px solid #222; font-weight:bold; letter-spacing:.15em }
+.t-big { margin:12px 0 6px; font-size:1.5rem; font-weight:900; line-height:1.1 }
+.t-small { font-size:.72rem; opacity:.7 }
+.t-from { margin-top:12px; font-size:.9rem }
+.t-code { margin-top:10px; font-size:.7rem; letter-spacing:.3em; opacity:.6 }
+
+.lever { --p:0; position:relative; width:64px; height:320px; margin-left:4px; padding:0; border:0; background:none; cursor:grab; touch-action:none }
+.lever:focus-visible { outline:3px dashed var(--glow); outline-offset:4px }
+.lever.dragging { cursor:grabbing }
+.arm  { position:absolute; left:26px; top:20px; width:12px; height:140px; border-radius:6px; transform-origin:50% 100%;
+        background:linear-gradient(90deg,var(--m2),var(--m1),var(--m2)); transform:scaleY(calc(1 - 2 * var(--p))) }
+.knob { position:absolute; left:10px; top:0; width:44px; height:44px; border-radius:50%; transform:translateY(calc(var(--p) * 278px));
+        background:radial-gradient(circle at 35% 30%,#fff,var(--accent) 45%,#300); box-shadow:0 4px 10px #0008 }
+.hub  { position:absolute; left:4px; top:142px; width:56px; height:36px; border-radius:10px; background:linear-gradient(var(--m1),var(--m2)); box-shadow:0 4px 10px #0008 }
+.lever:not(.dragging) .arm, .lever:not(.dragging) .knob { transition:transform .45s cubic-bezier(.3,1.7,.5,1) }
+.lever.ready .knob { animation:knob-glow .6s infinite alternate }
+@keyframes knob-glow { to { box-shadow:0 0 26px 10px var(--glow) } }
+
+/* jeton de casino : bord rayé rouge/blanc, cœur doré avec une étoile */
+.coin { position:fixed; left:max(24px,calc(50% - 400px)); bottom:48px; z-index:30; width:84px; height:84px; padding:0; border:0; border-radius:50%;
+        cursor:grab; touch-action:none; color:#8a6410; font:900 1.7rem/1 var(--serif); text-shadow:0 1px 0 #fff8;
+        background:radial-gradient(circle,#fff3c0 0 22px,#e0b43c 23px 26px,#b8860b 27px 28px,#0000 29px),
+                   repeating-conic-gradient(#c8102e 0 22.5deg,#f4f4f4 22.5deg 45deg);
+        box-shadow:inset 0 0 0 3px #7a0a14,inset 0 0 0 6px #0002,0 8px 16px #000a,0 0 30px #f2c94c66;
+        transition:translate .3s; animation:coin-hint 1.1s ease-in-out infinite alternate }
+.coin::after { content:"Glisse ton jeton dans la fente"; position:absolute; left:50%; bottom:calc(100% + 10px); translate:-50% 0; white-space:nowrap;
+               padding:4px 10px; border-radius:12px; background:#000b; color:var(--gold); font:bold .78rem var(--ui); text-shadow:none }
+.coin.dragging { cursor:grabbing; transition:none; animation:none }
+.coin.dragging::after { display:none }
+.coin.in { scale:.12 1; opacity:0; animation:none; transition:translate .45s ease-in, scale .25s .45s, opacity .2s .6s }
+.coin[hidden] { display:none }
+@keyframes coin-hint { to { translate:0 -6px; box-shadow:inset 0 0 0 3px #7a0a14,inset 0 0 0 6px #0002,0 14px 20px #0008,0 0 44px #f2c94caa } }
+
+/* ===================== 4. Le cadeau ===================== */
+#final { background:radial-gradient(ellipse at 50% 40%,#1a3a6a,#050a18 70%) }
+#final.active { display:grid; place-items:center }
+.final-wrap { position:relative; z-index:6; display:flex; flex-direction:column; align-items:center; padding:16px }
+.coupon { width:min(520px,92vw); padding:14px; border-radius:18px; box-shadow:0 30px 80px #000c;
+          background:repeating-linear-gradient(45deg,#c8102e 0 16px,#fff 16px 32px,#14305a 32px 48px,#fff 48px 64px);
+          animation:coupon-in 1.2s cubic-bezier(.2,1.4,.4,1) both }
+@keyframes coupon-in { from { transform:scale(.2) rotate(-12deg); opacity:0 } }
+.coupon-in { padding:28px 24px; border-radius:10px; background:#fffdf3; color:#14305a; text-align:center; font-family:var(--serif) }
+.c-head { color:#c8102e; font-weight:bold; font-size:.9rem; letter-spacing:.3em }
+.c-title { margin:14px 0 4px; font-size:clamp(1.8rem,7vw,2.8rem); font-weight:900; line-height:1.05 }
+.c-sub { font-size:1.1rem }
+.c-sep { margin:16px 0; color:#c8102e; letter-spacing:.5em }
+.c-msg { font-size:1.35rem }
+.c-from { margin-top:6px; font-style:italic; font-size:1.1rem }
+.c-small { margin-top:18px; font-family:var(--ui); font-size:.75rem; letter-spacing:.2em; opacity:.6 }
+.replay { margin-top:22px; padding:10px 22px; border:2px solid var(--gold); border-radius:24px; background:#0008; color:var(--gold); font-weight:bold; cursor:pointer; animation:fade-up 1s 2s both }

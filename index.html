@@ -3,286 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Momo Jackpot · Joyeux Noël Papa</title>
-<style>
-  /* Un thème = un bloc de variables. Pour en créer un, copier un bloc et changer les couleurs. */
-  body[data-theme="vegas"]  { --bg:#3a050b; --bg2:#120103; --m1:#f2c94c; --m2:#6b4a08; --cab:#a8121f; --cab2:#4d0208; --reel:#fffaf0; --glow:#ffcc33; --accent:#ff3344; --text:#ffe9a8; --font:Georgia,"Times New Roman",serif }
-  body[data-theme="neon"]   { --bg:#1d0047; --bg2:#000;    --m1:#00f0ff; --m2:#00495e; --cab:#1c0a3d; --cab2:#07001a; --reel:#f4ecff; --glow:#ff3df2; --accent:#00f0ff; --text:#ff9df8; --font:"Courier New",monospace }
-  body[data-theme="barber"] { --bg:#f3ead6; --bg2:#c9b58a; --m1:#ececec; --m2:#7a7a7a; --cab:#14305a; --cab2:#081830; --reel:#fffdf6; --glow:#ff4757; --accent:#c8102e; --text:#14305a; --font:"Trebuchet MS",sans-serif }
-  body[data-theme="noel"]   { --bg:#0f4a2c; --bg2:#03140b; --m1:#f5f5f5; --m2:#8a9a92; --cab:#b0121f; --cab2:#4a050b; --reel:#fffdf8; --glow:#ffd75e; --accent:#2fbf71; --text:#fff6dc; --font:Georgia,serif }
-
-  * { box-sizing:border-box }
-  html, body { margin:0; min-height:100%; overflow-x:hidden }
-  body { min-height:100vh; display:grid; place-items:center; padding:24px 12px 260px;
-         background:radial-gradient(ellipse at 50% 25%,var(--bg),var(--bg2) 75%); color:var(--text);
-         font-family:var(--font); text-align:center; transition:background .6s }
-  h1 { margin:0 0 4px; font-size:clamp(1.3rem,4vw,2rem); text-shadow:0 0 14px var(--glow) }
-  .hint { margin:0 0 22px; opacity:.75; font-size:.95rem }
-
-  .machine { display:flex; align-items:center; justify-content:center }
-  @media (max-width:540px) { .machine { zoom:.72 } }
-
-  /* --- Caisse --- */
-  .cabinet { position:relative; padding:18px 22px 26px; border-radius:30px 30px 18px 18px;
-             background:linear-gradient(160deg,var(--cab),var(--cab2)); border:5px solid var(--m1);
-             box-shadow:0 0 0 3px var(--m2),0 30px 60px #000a,0 0 50px color-mix(in srgb,var(--glow) 35%,transparent),inset 0 2px 0 #fff4 }
-  .marquee { border-radius:16px; padding:10px 12px; margin-bottom:16px; background:linear-gradient(var(--cab2),#000); border:3px solid var(--m2) }
-  .bulbs { display:flex; justify-content:space-between }
-  .bulb { width:10px; height:10px; border-radius:50%; background:var(--glow); box-shadow:0 0 8px var(--glow); animation:blink 1s steps(1) infinite }
-  .bulb:nth-child(even) { animation-delay:.5s }
-  body.win .bulb { animation-duration:.18s }
-  @keyframes blink { 50% { opacity:.2; box-shadow:none } }
-  .title { margin:8px 0; font-size:2.4rem; font-weight:900; letter-spacing:.12em; color:var(--glow);
-           text-shadow:0 0 6px var(--glow),0 0 20px var(--glow) }
-  .title span { display:block; font-size:.85rem; letter-spacing:.65em; color:var(--m1); text-shadow:none }
-
-  /* --- Rouleaux --- */
-  .window { position:relative; padding:10px; border-radius:14px; background:linear-gradient(var(--m2),var(--m1) 50%,var(--m2)); box-shadow:inset 0 0 10px #000 }
-  .reels { display:flex; gap:8px; padding:8px; border-radius:10px; background:#000 }
-  .reel { position:relative; width:104px; height:288px; overflow:hidden; border-radius:6px; background:var(--reel); transition:box-shadow .3s }
-  .reel::after { content:""; position:absolute; inset:0; pointer-events:none; /* effet cylindre */
-                 background:linear-gradient(#000d,#0000 32%,#0000 68%,#000d),linear-gradient(90deg,#0005,#0000 18%,#0000 82%,#0005) }
-  .strip { will-change:transform }
-  .cell { height:96px; display:grid; place-items:center; font-size:58px; line-height:1 }
-  .cell.hit { animation:pop .45s ease-in-out infinite alternate }
-  @keyframes pop { to { transform:scale(1.18); filter:drop-shadow(0 0 12px var(--glow)) } }
-  .reel.tease { animation:tease .35s infinite alternate }
-  @keyframes tease { to { box-shadow:0 0 0 3px var(--glow),0 0 28px var(--glow) } }
-  .payline { position:absolute; left:6px; right:6px; top:calc(50% - 1px); height:3px; background:var(--accent); box-shadow:0 0 10px var(--accent); opacity:.85; pointer-events:none }
-  .payline::before, .payline::after { content:""; position:absolute; top:-7px; border:8px solid transparent }
-  .payline::before { left:-6px; border-left-color:var(--accent) }
-  .payline::after  { right:-6px; border-right-color:var(--accent) }
-
-  /* --- Écrans LCD --- */
-  .panel { display:flex; gap:10px; margin-top:14px }
-  .lcd { padding:6px 10px; border-radius:8px; border:2px solid var(--m2); background:#071007; text-align:left;
-         font-family:"Courier New",monospace; color:#7dff8a; text-shadow:0 0 6px #7dff8a; white-space:nowrap }
-  .lcd small { display:block; font-size:.6rem; letter-spacing:.2em; opacity:.6 }
-  .lcd b { font-size:1.05rem }
-  .lcd.wide { flex:1; overflow:hidden }
-
-  /* --- Fente + ticket imprimé --- */
-  .slot { width:62%; height:10px; margin:18px auto 0; border-radius:5px; background:#000; box-shadow:inset 0 2px 4px #000,0 1px 0 #fff3 }
-  .tray { position:absolute; top:100%; left:50%; width:250px; height:250px; translate:-50% 0; overflow:hidden; pointer-events:none }
-  .ticket { width:224px; margin:0 auto; padding:16px 14px 18px; background:#fffdf3; color:#222; font-family:"Courier New",monospace;
-            border-top:2px dashed #aaa; box-shadow:0 8px 16px #0007; transform:translateY(-102%); transition:transform .4s ease-in; pointer-events:auto }
-  .ticket.out { transform:none; transition:transform 2.6s steps(26) }
-  .t-head { font-weight:bold; letter-spacing:.15em; border-bottom:1px solid #222; padding-bottom:6px }
-  .t-big { margin:12px 0 6px; font-size:1.5rem; font-weight:900; line-height:1.1 }
-  .t-small { font-size:.72rem; opacity:.7 }
-  .t-from { margin-top:12px; font-size:.9rem }
-  .t-code { margin-top:10px; font-size:.7rem; letter-spacing:.3em; opacity:.6 }
-
-  /* --- Levier --- */
-  .lever { --p:0; position:relative; width:64px; height:320px; margin-left:4px; padding:0; border:0; background:none; cursor:grab; touch-action:none }
-  .lever:focus-visible { outline:3px dashed var(--glow); outline-offset:4px }
-  .lever.dragging { cursor:grabbing }
-  .arm  { position:absolute; left:26px; top:20px; width:12px; height:140px; border-radius:6px; transform-origin:50% 100%;
-          background:linear-gradient(90deg,var(--m2),var(--m1),var(--m2)); transform:scaleY(calc(1 - 2 * var(--p))) }
-  .knob { position:absolute; left:10px; top:0; width:44px; height:44px; border-radius:50%; transform:translateY(calc(var(--p) * 278px));
-          background:radial-gradient(circle at 35% 30%,#fff,var(--accent) 45%,#300); box-shadow:0 4px 10px #0008 }
-  .hub  { position:absolute; left:4px; top:142px; width:56px; height:36px; border-radius:10px; background:linear-gradient(var(--m1),var(--m2)); box-shadow:0 4px 10px #0008 }
-  .lever:not(.dragging) .arm, .lever:not(.dragging) .knob { transition:transform .45s cubic-bezier(.3,1.7,.5,1) }
-
-  /* --- Boutons --- */
-  .controls { margin:0 0 24px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center }
-  .controls button { font:inherit; padding:6px 14px; border-radius:20px; border:2px solid var(--glow); background:transparent; color:var(--text); cursor:pointer }
-  .controls button:hover, .controls button[aria-pressed="true"] { background:var(--glow); color:var(--bg2) }
-  #fx { position:fixed; inset:0; pointer-events:none; z-index:10 }
-</style>
+<title>Casino Royal Palace · Joyeux Noël Papa</title>
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
 </head>
-<body data-theme="barber">
-<main>
-  <h1>🎄 Joyeux Noël Papa 🎄</h1>
-  <p class="hint">Attrape le levier et tire-le vers le bas !</p>
-  <!-- autres designs dispo : changer data-theme sur <body> (vegas, neon, noel) -->
-  <div class="controls">
-    <button id="mute" aria-pressed="false">🔊 Son</button>
-  </div>
+<body data-scene="street">
 
-  <div class="machine">
-    <div class="cabinet">
-      <div class="marquee">
-        <div class="bulbs"></div>
-        <div class="title">MOMO<span>JACKPOT</span></div>
-        <div class="bulbs"></div>
-      </div>
-      <div class="window">
-        <div class="reels" id="reels"></div>
-        <div class="payline"></div>
-      </div>
-      <div class="panel">
-        <div class="lcd"><small>CRÉDIT</small><b id="credit">1</b></div>
-        <div class="lcd wide"><small>MESSAGE</small><b id="msg" aria-live="polite">TIRE LE LEVIER</b></div>
-      </div>
-      <div class="slot"></div>
-      <div class="tray">
-        <div class="ticket" id="ticket">
-          <div class="t-head">✂ MOMO BARBER ✂</div>
-          <div class="t-big">BON POUR<br>UNE COUPE</div>
-          <div class="t-small">Valable chez Momo Barber</div>
-          <div class="t-from">Joyeux Noël Papa ❤️<br>De la part de Lili et Léa</div>
-          <div class="t-code">N° 2026-PAPA</div>
+<!-- Interface permanente -->
+<div id="hud">
+  <div id="objective" class="hud-box"><small>OBJECTIF</small><span id="goal">Entre dans le casino</span></div>
+  <div class="hud-right">
+    <div id="pocket" class="hud-box"><small>POCHE</small><span class="empty">vide</span><span class="has-coin"><i class="coin-mini"></i> 1 jeton</span></div>
+    <button id="mute" class="hud-box" aria-pressed="false" aria-label="Couper le son">🔊</button>
+  </div>
+</div>
+
+<div id="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div class="next">▼ clique ou Entrée</div></div>
+
+<!-- 1. La rue -->
+<section id="street" class="scene active">
+  <div class="stars"></div>
+  <div class="moon"></div>
+  <svg class="forest" id="forest-back" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="mist"></div>
+  <span class="lamppost l"></span><span class="lamppost r"></span>
+  <div class="facade">
+    <span class="window w1"></span><span class="window w2"></span>
+    <div class="marquee-sign">
+      <div class="bulbs"></div>
+      <span class="neon">CASINO</span><span class="neon2">ROYAL PALACE</span>
+      <div class="bulbs"></div>
+    </div>
+    <div class="doorway">
+      <button id="doors" class="doors" aria-label="Ouvrir les portes du casino"><span class="door l"></span><span class="door r"></span></button>
+    </div>
+  </div>
+  <svg class="forest" id="forest-front" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="ground"><span class="pond"></span><span class="red-carpet"></span></div>
+  <div class="street-text">
+    <p class="line">Une invitation à ton nom t'attend au Casino Royal Palace.</p>
+    <p class="line cta">👉 Clique sur les portes pour entrer</p>
+  </div>
+  <div class="snow"></div>
+</section>
+
+<!-- 2. La salle -->
+<section id="hall" class="scene">
+  <div id="world"></div>
+  <div class="vignette"></div>
+  <button class="walk left" id="walk-left" aria-label="Aller à gauche">◀</button>
+  <button class="walk right" id="walk-right" aria-label="Aller à droite">▶</button>
+  <div class="controls-hint">◀ ▶ ou flèches pour marcher · clique sur ce qui t'intrigue</div>
+</section>
+
+<!-- 3. La machine -->
+<section id="machine" class="scene">
+  <div class="stage-wrap"><div class="stage">
+    <div class="machine">
+      <div class="cabinet">
+        <div class="marquee">
+          <div class="bulbs"></div>
+          <div class="title">JACKPOT<span>RÉSERVÉE À PAPA</span></div>
+          <div class="bulbs"></div>
+        </div>
+        <div class="window">
+          <div class="reels" id="reels"></div>
+          <div class="payline"></div>
+        </div>
+        <div class="panel">
+          <div class="lcd"><small>CRÉDIT</small><b id="credit">0</b></div>
+          <div class="lcd wide"><small>MESSAGE</small><b id="msg">INSÈRE UN JETON</b></div>
+          <div class="coin-slot" id="slot"><span></span><small>JETON</small></div>
+        </div>
+        <div class="slot"></div>
+        <div class="tray">
+          <div class="ticket" id="ticket" role="button" aria-label="Prendre le ticket">
+            <div class="t-head">✂ MOMO BARBER ✂</div>
+            <div class="t-big">BON POUR<br>UNE COUPE</div>
+            <div class="t-small">Valable chez Momo Barber</div>
+            <div class="t-from">Joyeux Noël Papa ❤️<br>De la part de Lili et Léa</div>
+            <div class="t-code">N° 2026-PAPA</div>
+          </div>
         </div>
       </div>
+      <button class="lever" id="lever" aria-label="Tirer le levier">
+        <span class="arm"></span><span class="hub"></span><span class="knob"></span>
+      </button>
     </div>
+  </div></div>
+  <button id="coin" class="coin" aria-label="Insérer le jeton dans la machine">★</button>
+</section>
 
-    <button class="lever" id="lever" aria-label="Tirer le levier">
-      <span class="arm"></span><span class="hub"></span><span class="knob"></span>
-    </button>
+<!-- 4. Le cadeau -->
+<section id="final" class="scene">
+  <div class="snow"></div>
+  <div class="final-wrap">
+    <div class="coupon"><div class="coupon-in">
+      <div class="c-head">✂ MOMO BARBER ✂</div>
+      <div class="c-title">BON POUR<br>UNE COUPE</div>
+      <div class="c-sub">de cheveux chez Momo Barber</div>
+      <div class="c-sep">★ ★ ★</div>
+      <div class="c-msg">Joyeux Noël Papa ❤️</div>
+      <div class="c-from">De la part de Lili et Léa</div>
+      <div class="c-small">N° 2026-PAPA</div>
+    </div></div>
+    <button id="replay" class="replay">↺ Rejouer</button>
   </div>
-</main>
+</section>
+
 <canvas id="fx"></canvas>
-
-<script>
-const WIN = "💈"; // le coupon Momo Barber : c'est TOUJOURS le résultat
-// 🚲 = vélo S-Works VTT ; les autres sont provisoires
-const SYMBOLS = ["🚲", WIN, "🎁", "🍺", "🎿", "⭐", "🍒"];
-const H = 96;                         // hauteur d'une case (= .cell)
-const DURATIONS = [1900, 2700, 4300]; // le 3e rouleau traîne pour le suspense
-
-const $ = s => document.querySelector(s);
-const rnd = () => SYMBOLS[Math.random() * SYMBOLS.length | 0];
-const rndNot = x => { let s; do s = rnd(); while (s === x); return s; };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-/* ---------- Son (synthétisé, aucun fichier) ---------- */
-let ac, muted = false;
-const sfx = {
-  init() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); },
-  tone(f, d, type = "sine", g = .1, when = 0) {
-    if (muted || !ac) return;
-    const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + when;
-    o.type = type; o.frequency.value = f;
-    v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d);
-  },
-  tick(i)  { this.tone(900 + i * 160, .03, "square", .02); },
-  ratchet(){ this.tone(420, .02, "square", .04); },
-  thunk()  { this.tone(110, .18, "triangle", .3); this.tone(65, .25, "sine", .3); },
-  tease()  { [0, .15, .3].forEach(w => this.tone(660, .1, "square", .03, w)); },
-  win()    { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => this.tone(f, .3, "triangle", .14, k * .11));
-             for (let k = 0; k < 16; k++) this.tone(1800 + Math.random() * 1000, .08, "sine", .05, .9 + k * .07); },
-  print()  { for (let k = 0; k < 26; k++) this.tone(170 + Math.random() * 50, .06, "sawtooth", .025, k * .1); },
-};
-
-/* ---------- Ampoules ---------- */
-document.querySelectorAll(".bulbs").forEach(b => b.innerHTML = '<i class="bulb"></i>'.repeat(16));
-
-/* ---------- Rouleaux ---------- */
-const reels = [0, 1, 2].map(() => {
-  const el = document.createElement("div"); el.className = "reel";
-  const strip = document.createElement("div"); strip.className = "strip";
-  el.append(strip); $("#reels").append(el);
-  const r = { el, strip, vis: [rnd(), rndNot(WIN), rnd()] };
-  render(r, r.vis); return r;
-});
-function render(r, list) { r.strip.innerHTML = list.map(s => `<div class="cell">${s}</div>`).join(""); }
-
-const easeOut = t => 1 - (1 - t) ** 3;
-function spinReel(r, i, D) {
-  // liste = 3 symboles visibles actuels + défilement aléatoire + [voisin, 💈, voisin] + 1 case de marge pour le rebond
-  const list = [...r.vis, ...Array.from({ length: Math.round(D / 55) }, rnd), rndNot(WIN), WIN, rndNot(WIN), rnd()];
-  render(r, list);
-  const dist = (list.length - 4) * H, over = 24, KICK = 140, SETTLE = 320;
-  return new Promise(done => {
-    const t0 = performance.now(); let last = 0, lastIdx = 0, lastTick = 0, thunked = false;
-    requestAnimationFrame(function frame(now) {
-      const t = now - t0;
-      let p;
-      if (t < KICK)    p = -16 * Math.sin(Math.PI * t / KICK);                     // petit recul avant le départ
-      else if (t < D)  p = (dist + over) * easeOut((t - KICK) / (D - KICK));      // défilement
-      else             p = dist + over * (1 - easeOut(Math.min(1, (t - D) / SETTLE))); // rebond
-      r.strip.style.transform = `translateY(${-p}px)`;
-      r.strip.style.filter = `blur(${Math.min(Math.abs(p - last) / 14, 5).toFixed(1)}px)`; // flou de vitesse
-      last = p;
-      const idx = Math.floor(p / H);
-      if (idx !== lastIdx && now - lastTick > 45) { sfx.tick(i); lastTick = now; }
-      lastIdx = idx;
-      if (t >= D && !thunked) { thunked = true; sfx.thunk(); }
-      if (t < D + SETTLE) return requestAnimationFrame(frame);
-      r.strip.style.filter = "none";
-      r.vis = list.slice(-4, -1);
-      r.strip.children[list.length - 3].classList.add("hit");
-      done();
-    });
-  });
-}
-
-/* ---------- Partie ---------- */
-let busy = false;
-const msg = t => $("#msg").textContent = t;
-
-async function spin() {
-  if (busy) return; busy = true; sfx.init();
-  document.body.classList.remove("win");
-  $("#ticket").classList.remove("out");
-  $("#credit").textContent = "0";
-  msg("BONNE CHANCE…");
-  const runs = reels.map((r, i) => spinReel(r, i, DURATIONS[i]));
-  await runs[1];
-  reels[2].el.classList.add("tease"); msg("ENCORE UN…"); sfx.tease();
-  await runs[2];
-  reels[2].el.classList.remove("tease");
-  document.body.classList.add("win"); msg("★ JACKPOT ★"); sfx.win(); confetti();
-  await sleep(1100);
-  $("#ticket").classList.add("out"); sfx.print(); msg("RÉCUPÈRE TON TICKET !");
-  await sleep(2800);
-  $("#credit").textContent = "1"; busy = false;
-}
-
-/* ---------- Levier : glisser vers le bas, ou clic / Entrée ---------- */
-const lever = $("#lever"); let drag = null;
-const setPull = p => lever.style.setProperty("--p", p);
-async function autoPull() { if (busy) return; sfx.init(); setPull(1); sfx.ratchet(); await sleep(260); setPull(0); spin(); }
-
-lever.addEventListener("pointerdown", e => {
-  if (busy) return; sfx.init();
-  drag = { y: e.clientY, p: 0 }; lever.setPointerCapture(e.pointerId); lever.classList.add("dragging");
-});
-lever.addEventListener("pointermove", e => {
-  if (!drag) return;
-  const p = Math.max(0, Math.min(1, (e.clientY - drag.y) / 150));
-  if ((p * 8 | 0) !== (drag.p * 8 | 0)) sfx.ratchet(); // crans du levier
-  drag.p = p; setPull(p);
-});
-lever.addEventListener("pointerup", () => {
-  if (!drag) return;
-  const p = drag.p; drag = null; lever.classList.remove("dragging");
-  if (p < .05) autoPull();          // simple tap / clic
-  else { setPull(0); if (p > .7) spin(); }
-});
-lever.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoPull(); } });
-
-/* ---------- Confettis ---------- */
-function confetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c = $("#fx"), ctx = c.getContext("2d");
-  c.width = innerWidth; c.height = innerHeight;
-  const cs = getComputedStyle(document.body);
-  const cols = ["--glow", "--accent", "--m1"].map(v => cs.getPropertyValue(v).trim()).concat("#fff");
-  const ps = Array.from({ length: 220 }, () => ({
-    x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 18, vy: -Math.random() * 17 - 4,
-    a: Math.random() * 6, va: (Math.random() - .5) * .4, s: 5 + Math.random() * 7, c: cols[Math.random() * cols.length | 0],
-  }));
-  const t0 = performance.now();
-  requestAnimationFrame(function f(now) {
-    ctx.clearRect(0, 0, c.width, c.height);
-    for (const p of ps) {
-      p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
-      ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
-    }
-    if (now - t0 < 5000) requestAnimationFrame(f); else ctx.clearRect(0, 0, c.width, c.height);
-  });
-}
-
-/* ---------- Son ---------- */
-$("#mute").onclick = e => {
-  muted = !muted;
-  e.target.textContent = muted ? "🔇 Muet" : "🔊 Son";
-  e.target.setAttribute("aria-pressed", muted);
-};
-</script>
+<div id="fade"></div>
 </body>
 </html>
