@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casino Royal Palace · Joyeux Noël Papa</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  #gl { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none }
+  #start { position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:20px; text-align:center;
+           background:radial-gradient(ellipse at 50% 40%,#1a2a4a,#03060f 75%); font-family:var(--serif); transition:opacity .9s }
+  #start.gone { opacity:0; pointer-events:none }
+  #start h1 { margin:0 0 12px; font-size:clamp(1.8rem,6vw,3rem); text-shadow:0 0 18px var(--gold) }
+  #start p { margin:6px 0; font-family:var(--ui); opacity:.8 }
+  #start a { color:var(--gold) }
+  #play { margin-top:24px; padding:14px 34px; border:2px solid var(--gold); border-radius:30px; background:#0008; color:var(--gold); font:bold 1.2rem var(--ui); cursor:pointer }
+  #play:disabled { opacity:.4; cursor:wait }
+  #hint { position:fixed; left:50%; bottom:14px; z-index:20; translate:-50% 0; padding:6px 14px; border-radius:20px; background:#000a;
+          font-size:.85rem; white-space:nowrap; opacity:0; transition:opacity .6s; pointer-events:none }
+  #hint.show { opacity:.85 }
+  #dialog.open ~ #hint { opacity:0 }
+  #tip { position:fixed; z-index:25; padding:4px 10px; border:1px solid var(--gold); border-radius:12px; background:#000c; color:var(--gold);
+         font:600 .8rem var(--ui); white-space:nowrap; pointer-events:none; translate:14px 14px; opacity:0; transition:opacity .15s }
+  #tip.show { opacity:1 }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="main.js"></script>
+</head>
+<body data-scene="game">
+<div id="tip"></div>
+
+<div id="hud">
+  <div id="objective" class="hud-box"><small>OBJECTIF</small><span id="goal">Entre dans le casino</span></div>
+  <div class="hud-right">
+    <div id="pocket" class="hud-box"><small>POCHE</small><span class="empty">vide</span><span class="has-coin"><i class="coin-mini"></i> 1 jeton</span></div>
+    <button id="mute" class="hud-box" aria-pressed="false" aria-label="Couper le son">🔊</button>
+  </div>
+</div>
+
+<div id="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div class="next">▼ clique ou Entrée</div></div>
+<div id="hint">Glisse pour regarder autour · clique pour interagir</div>
+
+<div id="start">
+  <div>
+    <h1>🎄 Joyeux Noël Papa 🎄</h1>
+    <p>Une invitation t'attend quelque part dans la forêt…</p>
+    <p>Monte le son 🔊</p>
+    <button id="play" disabled>Chargement…</button>
+    <p class="load" style="margin-top:18px;font-size:.8rem"></p>
+  </div>
+</div>
+
+<button id="coin" class="coin" aria-label="Insérer le jeton dans la machine" hidden>★</button>
+
+<section id="final" class="scene">
+  <div class="snow"></div>
+  <div class="final-wrap">
+    <div class="coupon"><div class="coupon-in">
+      <div class="c-head">✂ MOMO BARBER ✂</div>
+      <div class="c-title">BON POUR<br>UNE COUPE</div>
+      <div class="c-sub">de cheveux chez Momo Barber</div>
+      <div class="c-sep">★ ★ ★</div>
+      <div class="c-msg">Joyeux Noël Papa ❤️</div>
+      <div class="c-from">De la part de Lili et Léa</div>
+      <div class="c-small">N° 2026-PAPA</div>
+    </div></div>
+    <button id="replay" class="replay">↺ Rejouer</button>
+  </div>
+</section>
+
+<canvas id="fx"></canvas>
+<div id="fade"></div>
+
+<script>
+  // si la 3D ne se charge pas (pas d'internet, vieux navigateur), on propose la version classique
+  setTimeout(() => {
+    if (!window.__ready3d) document.querySelector("#start .load").innerHTML =
+      'La 3D met du temps à se charger… <a href="../">Jouer à la version classique</a>';
+  }, 12000);
+</script>
+</body>
+</html>

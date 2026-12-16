@@ -250,7 +250,7 @@ body[data-scene="final"] #objective, body[data-scene="final"] #pocket { display:
                    repeating-conic-gradient(#c8102e 0 22.5deg,#f4f4f4 22.5deg 45deg);
         box-shadow:inset 0 0 0 3px #7a0a14,inset 0 0 0 6px #0002,0 8px 16px #000a,0 0 30px #f2c94c66;
         transition:translate .3s; animation:coin-hint 1.1s ease-in-out infinite alternate }
-.coin::after { content:"Glisse ton jeton dans la fente"; position:absolute; left:50%; bottom:calc(100% + 10px); translate:-50% 0; white-space:nowrap;
+.coin::after { content:"Glisse ton jeton dans la fente"; position:absolute; left:0; bottom:calc(100% + 10px); white-space:nowrap;
                padding:4px 10px; border-radius:12px; background:#000b; color:var(--gold); font:bold .78rem var(--ui); text-shadow:none }
 .coin.dragging { cursor:grabbing; transition:none; animation:none }
 .coin.dragging::after { display:none }
